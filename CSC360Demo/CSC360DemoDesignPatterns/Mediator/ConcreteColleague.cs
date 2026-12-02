@@ -13,7 +13,8 @@ public class ConcreteColleague : IColleague {
   public ConcreteColleague(IChatMediator mediator, string name) {
     this.mediator = mediator;
     this.name = name;
-  }
+    mediator.Register(this);
+    }
 
   public void Receive(string message) {
     Console.WriteLine($"{name} : {message}");

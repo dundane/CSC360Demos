@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace CSC360DemoDesignPatterns.State;
 public class Player45 : IBoomBoxSource {
   public string PlayMuisc() {
-    string url = @"https://open.spotify.com/track/6hGMlZMkzZ2pvKB0P9UDaf?si=e1f2f2182a5d404a";
+    string url = @"https://open.spotify.com/track/7dEKwMoUZCpvUFLLuJQjju?si=d503ed97ad874c4c";
 
     Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 

@@ -20,7 +20,7 @@ public class ConcreteMediator : IChatMediator {
   }
 
   public void RelayMessage(string message, IColleague sender) {
-    foreach (var colleague in colleagues) {
+    foreach (IColleague colleague in colleagues) {
       if (colleague != sender) {
         colleague.Receive(message);
       }
@@ -29,5 +29,6 @@ public class ConcreteMediator : IChatMediator {
 
     public void SendMessage(string message, IColleague user) {
         Console.WriteLine($"{user.GetType().Name} sends message: {message}");
+        RelayMessage(message, user);
     }
 }

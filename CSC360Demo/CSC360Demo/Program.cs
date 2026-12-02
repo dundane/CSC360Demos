@@ -3,19 +3,27 @@ using CSC360Demo;
 using CSC360DemoDesignPatterns.AbstractFactory;
 using CSC360DemoDesignPatterns.Adapter;
 using CSC360DemoDesignPatterns.Bridge;
+using CSC360DemoDesignPatterns.Builder;
+using CSC360DemoDesignPatterns.ChainOfResponsibility;
 using CSC360DemoDesignPatterns.Command;
+using CSC360DemoDesignPatterns.CommandUndo;
 using CSC360DemoDesignPatterns.Composite;
 using CSC360DemoDesignPatterns.Decorator;
 using CSC360DemoDesignPatterns.Facade;
 using CSC360DemoDesignPatterns.Factory;
 using CSC360DemoDesignPatterns.Flyweight;
+using CSC360DemoDesignPatterns.Interpreter;
 using CSC360DemoDesignPatterns.Iterator;
 using CSC360DemoDesignPatterns.Mediator;
+using CSC360DemoDesignPatterns.Memento;
 using CSC360DemoDesignPatterns.Observer;
+using CSC360DemoDesignPatterns.Prototype;
 using CSC360DemoDesignPatterns.Proxy;
 using CSC360DemoDesignPatterns.Singleton;
 using CSC360DemoDesignPatterns.State;
 using CSC360DemoDesignPatterns.Strategy;
+using CSC360DemoDesignPatterns.TemplateMethod;
+using CSC360DemoDesignPatterns.Visitor;
 using System.Diagnostics;
 using System.Management;
 using System.Net.Http.Headers;
@@ -29,319 +37,536 @@ using Unity.Lifetime;
 
 internal class Program {
     private static void Main(string[] args) {
+        RunDemoMenu(new (string Name, Action Run)[]
+        {
+            ("Abstract Factory", AbstractFactoryPatternDemo),
+            ("Adapter", AdapterPatternDemo),
+            ("Bridge", BridgePatternDemo),
+            ("Builder", BuilderPatternDemo),
+            ("Chain of Responsibility", ChainOfResponsibilityPatternDemo),
+            ("Command (Controller)", CommandPatternDemo),
+            ("Command (Undo/Redo)", CommandUndoRedoPatternDemo),
+            ("Composite", CompositePatternDemo),
+            ("Decorator", DecoratorPatternDemo),
+            ("Flyweight", FlyweightPatternDemo),
+            ("Interpreter", InterpreterPatternDemo),
+            ("Iterator", IteratorPatternDemo),
+            ("Mediator", MediatorPatternDemo),
+            ("Memento", MementoPatternDemo),
+            ("Observer", ObserverPatternDemo),
+            ("Prototype", PrototypePatternDemo),
+            ("Proxy", ProxyPatternDemo),
+            ("State", StatePatternDemo),
+            ("Strategy", StrategyPatternDemo),
+            ("Template Method", TemplateMethodPatternDemo),
+            ("Unity Dependency Injection", UnityDependencyInjectionDemo),
+            ("Visitor", VisitorPatternDemo)
+        });
+    }
+
+    private static void RunDemoMenu(IEnumerable<(string Name, Action Run)> demos)
+    {
+        (string Name, Action Run)[] sortedDemos = demos
+            .OrderBy(demo => demo.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        int selectedIndex = 0;
+
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("Design Pattern Demos");
+            Console.WriteLine("Use the Up/Down arrow keys to select a demo, Enter to run, or Esc to exit.\n");
+
+            for (int index = 0; index < sortedDemos.Length; index++)
+            {
+                if (index == selectedIndex)
+                {
+                    Console.BackgroundColor = ConsoleColor.DarkCyan;
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.WriteLine($"> {sortedDemos[index].Name}");
+                    Console.ResetColor();
+                }
+                else
+                {
+                    Console.WriteLine($"  {sortedDemos[index].Name}");
+                }
+            }
+
+            ConsoleKey key = Console.ReadKey(true).Key;
+            switch (key)
+            {
+                case ConsoleKey.UpArrow:
+                    selectedIndex = (selectedIndex - 1 + sortedDemos.Length) % sortedDemos.Length;
+                    break;
+                case ConsoleKey.DownArrow:
+                    selectedIndex = (selectedIndex + 1) % sortedDemos.Length;
+                    break;
+                case ConsoleKey.Enter:
+                    Console.Clear();
+                    sortedDemos[selectedIndex].Run();
+                    Console.WriteLine("\nPress any key to return to the demo menu.");
+                    Console.ReadKey(true);
+                    break;
+                case ConsoleKey.Escape:
+                    return;
+            }
+        }
+    }
+
+    private static void CompositePatternDemo()
+    {
+        Console.WriteLine("\n=== Composite Pattern ===");
+        RtsGame myRtsGame = new RtsGame();
+
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Attacking with Single Unit");
+        myRtsGame.LeafAlone.Attack();
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Attacking with Group Unit");
+        myRtsGame.CompositeGroup.Attack();
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Adding An Additonal Unit to Group Unit");
+        myRtsGame.CompositeGroup.Add(new UnitLeaf());
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Attacking with Group Unit After Adding Another Unit");
+        myRtsGame.CompositeGroup.Attack();
+
+        IComposite secondComposit = new UnitGroup();
+        IGameUnit secondCLeaf1 = new UnitLeaf() { UnitName = Guid.NewGuid().ToString() };
+        IGameUnit secondCLeaf2 = new UnitLeaf() { UnitName = Guid.NewGuid().ToString() };
+
+        secondComposit.Add(secondCLeaf1);
+        secondComposit.Add(secondCLeaf2);
+        myRtsGame.CompositeGroup.Add(secondComposit);
+
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Attacking with Group Unit After Adding Another Composit");
+        myRtsGame.CompositeGroup.Attack();
 
 
-        //Composite Pattern
-        //RtsGame myRtsGame = new RtsGame();
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Attacking with just the new group");
+        secondComposit.Attack();
 
-        //Console.ForegroundColor = ConsoleColor.Red;
-        //Console.WriteLine("Attacking with Single Unit");
-        //myRtsGame.LeafAlone.Attack();
-        //Console.ForegroundColor = ConsoleColor.Red;
-        //Console.WriteLine("Attacking with Group Unit");
-        //myRtsGame.CompositeGroup.Attack();
-        //Console.ForegroundColor = ConsoleColor.Red;
-        //Console.WriteLine("Adding An Additonal Unit to Group Unit");
-        //myRtsGame.CompositeGroup.Add(new UnitLeaf());
-        //Console.ForegroundColor = ConsoleColor.Red;
-        //Console.WriteLine("Attacking with Group Unit After Adding Another Unit");
-        //myRtsGame.CompositeGroup.Attack();
+        Console.ResetColor();
+    }
 
-        //Command Pattern
+    private static void BuilderPatternDemo()
+    {
+        Console.WriteLine("\n=== Builder Pattern ===");
+        Console.WriteLine("The Director chooses construction steps; the Builder assembles a Product.");
+        GameCharacterDirector director = new();
+        IGameCharacterBuilder builder = new ConcreteGameCharacterBuilder();
 
+        Console.WriteLine("Director builds the knight configuration:");
+        Console.WriteLine(director.BuildKnight(builder));
+
+        Console.WriteLine("The same Builder interface creates a completely different rogue:");
+        Console.WriteLine(director.BuildRogue(builder));
+    }
+
+    private static void PrototypePatternDemo()
+    {
+        Console.WriteLine("\n=== Prototype Pattern ===");
+        Console.WriteLine("A Concrete Prototype is cloned, then each clone is customized independently.");
+        DungeonHero prototype = new("Template Hero", "Adventurer", new[] { "Map", "Wooden Sword" });
+        DungeonHero mage = prototype.Clone();
+        mage.Name = "Mira";
+        mage.ClassName = "Mage";
+        mage.AddEquipment("Extremely Large Spellbook");
+
+        DungeonHero chef = prototype.Clone();
+        chef.Name = "Chef Knives";
+        chef.ClassName = "Culinary Knight";
+        chef.AddEquipment("Enchanted Frying Pan");
+
+        Console.WriteLine($"Prototype: {prototype}");
+        Console.WriteLine($"First clone: {mage}");
+        Console.WriteLine($"Second clone: {chef}");
+        Console.WriteLine("The prototype's equipment stayed unchanged, so the clones do not share their mutable list.");
+    }
+
+    private static void ChainOfResponsibilityPatternDemo()
+    {
+        Console.WriteLine("\n=== Chain of Responsibility Pattern ===");
+        Console.WriteLine("Each handler either resolves a ticket or passes it to its successor.");
+        Console.WriteLine("Chain order: Apprentice Support -> Expert Support -> Developer Support.");
+        SupportHandler apprentice = new ApprenticeSupport();
+        apprentice.SetNext(new ExpertSupport()).SetNext(new DeveloperSupport());
+
+        SupportTicket[] tickets =
+        {
+            new("The hero is stuck doing the chicken dance", 1),
+            new("Inventory sorts socks before swords", 2),
+            new("The final boss has become a friendly toaster", 4)
+        };
+
+        foreach (SupportTicket ticket in tickets)
+        {
+            Console.WriteLine($"\nNew ticket (severity {ticket.Severity}): {ticket.Description}");
+            apprentice.Handle(ticket);
+        }
+    }
+
+    private static void InterpreterPatternDemo()
+    {
+        Console.WriteLine("\n=== Interpreter Pattern ===");
+        Console.WriteLine("Terminal expressions read numbers and variables; nonterminal expressions combine them.");
+        IReadOnlyDictionary<string, int> context = new Dictionary<string, int>
+        {
+            ["BASE_SCORE"] = 120,
+            ["BONUS"] = 30,
+            ["MULTIPLIER"] = 2
+        };
+
+        IExpression expression = new MultiplyExpression(
+            new AddExpression(new VariableExpression("BASE_SCORE"), new VariableExpression("BONUS")),
+            new VariableExpression("MULTIPLIER"));
+
+        Console.WriteLine("Expression tree: (BASE_SCORE + BONUS) * MULTIPLIER");
+        Console.WriteLine($"Context: BASE_SCORE={context["BASE_SCORE"]}, BONUS={context["BONUS"]}, MULTIPLIER={context["MULTIPLIER"]}");
+        Console.WriteLine($"Interpreted score: {expression.Interpret(context)}");
+    }
+
+    private static void MementoPatternDemo()
+    {
+        Console.WriteLine("\n=== Memento Pattern ===");
+        Console.WriteLine("The Originator creates a Memento; the Caretaker stores it without changing its contents.");
+        AdventureHero hero = new("Pixel the Brave", 100, "Sunny Village", new[] { "Wooden Shield" });
+        SaveSlotCaretaker saveSlots = new();
+
+        Console.WriteLine($"Before saving: {hero}");
+        saveSlots.Save(hero);
+        Console.WriteLine("Pixel explores the volcano, takes a lava bath, and finds a suspiciously warm gem.");
+        hero.TravelTo("Definitely-Not-Hot Volcano");
+        hero.TakeDamage(85);
+        hero.AddItem("Suspiciously Warm Gem");
+        Console.WriteLine($"After the adventure: {hero}");
+
+        Console.WriteLine("The player chooses Load Game:");
+        saveSlots.RestoreLatest(hero);
+        Console.WriteLine($"Restored hero: {hero}");
+    }
+
+    private static void TemplateMethodPatternDemo()
+    {
+        Console.WriteLine("\n=== Template Method Pattern ===");
+        Console.WriteLine("GameLevel fixes the algorithm order; subclasses provide the level-specific steps.");
+        GameLevel[] levels = { new HauntedMansionLevel(), new SpaceStationLevel() };
+
+        foreach (GameLevel level in levels)
+        {
+            level.PlayLevel();
+        }
+    }
+
+    private static void VisitorPatternDemo()
+    {
+        Console.WriteLine("\n=== Visitor Pattern ===");
+        Console.WriteLine("Game objects accept visitors, allowing new operations without adding them to each object.");
+        List<IGameObject> dungeon = new()
+        {
+            new Dragon("Sir Scales-a-Lot", 3),
+            new TreasureChest(250),
+            new Dragon("The Nap-Seeking Wyrm", 5),
+            new TreasureChest(75)
+        };
+
+        ScoreVisitor scoreVisitor = new();
+        Console.WriteLine("The ScoreVisitor evaluates each object:");
+        foreach (IGameObject gameObject in dungeon)
+        {
+            gameObject.Accept(scoreVisitor);
+        }
+        Console.WriteLine($"Final score: {scoreVisitor.Score}");
+
+        Console.WriteLine("A different visitor can perform a different operation on the same objects:");
+        CommentaryVisitor commentaryVisitor = new();
+        foreach (IGameObject gameObject in dungeon)
+        {
+            gameObject.Accept(commentaryVisitor);
+        }
+    }
+
+    private static void CommandPatternDemo()
+    {
+        Console.WriteLine("\n=== Command Pattern ===");
         ICharacter character = new CharacterReceiver();
-        ICommandInterface jumpCommand = new JumpCommand(character);
-        ICommandInterface attackCommand = new AttackCommand(character);
-        ICommandInterface crouchCommand = new CrouchCommand(character);
-        ICommandInterface dashCommand = new DashCommand(character);
+        XboxControllerInvoker controller = new();
+        controller.SetCommand("B", new JumpCommand(character));
+        controller.SetCommand("A", new AttackCommand(character));
+        controller.SetCommand("X", new DashCommand(character));
+        controller.SetCommand("Y", new CrouchCommand(character));
 
-        XboxControllerInvoker xboxController = new XboxControllerInvoker();
-
-        xboxController.SetCommand("Y", jumpCommand);
-        xboxController.SetCommand("B", attackCommand);
-        xboxController.SetCommand("X", dashCommand);
-        xboxController.SetCommand("A", crouchCommand);
-
-        Console.WriteLine("Press A, B, X, or Y (or Q to quit):");
-
-        while (true) {
-            String pressedKey = Console.ReadKey(true).Key.ToString().ToUpper();
-
-            if (pressedKey == "Q") {
+        Console.WriteLine("Press A, B, X, or Y to issue a command; press Q to quit.");
+        while (true)
+        {
+            string pressedKey = Console.ReadKey(true).Key.ToString().ToUpperInvariant();
+            Console.WriteLine($"Controller button {pressedKey} pressed.");
+            if (pressedKey == "Q")
+            {
                 break;
             }
 
-            xboxController.PressButton(pressedKey);
+            controller.PressButton(pressedKey);
+        }
+    }
+
+    private static void CommandUndoRedoPatternDemo()
+    {
+        Console.WriteLine("\n=== Command Pattern: Undo and Redo ===");
+        Console.WriteLine("The Invoker stores commands; each command can restore the Receiver's prior state.");
+        AdventureCharacter character = new();
+        CommandHistory history = new();
+
+        Console.WriteLine($"Starting state: {character}");
+        Console.WriteLine("Execute: move east three tiles.");
+        history.Execute(new MoveCharacterCommand(character, 3, 0));
+        Console.WriteLine($"Current state: {character}");
+
+        Console.WriteLine("Execute: turn north.");
+        history.Execute(new TurnCharacterCommand(character, "North"));
+        Console.WriteLine($"Current state: {character}");
+
+        Console.WriteLine("Execute: move north two tiles.");
+        history.Execute(new MoveCharacterCommand(character, 0, 2));
+        Console.WriteLine($"Current state: {character}");
+
+        Console.WriteLine("Undo the northward movement:");
+        history.Undo();
+        Console.WriteLine($"Current state: {character}");
+
+        Console.WriteLine("Redo the northward movement:");
+        history.Redo();
+        Console.WriteLine($"Current state: {character}");
+
+        Console.WriteLine("Undo twice to return to the state before turning north:");
+        history.Undo();
+        history.Undo();
+        Console.WriteLine($"Current state: {character}");
+
+        Console.WriteLine("Execute a new command after undo: move west one tile.");
+        history.Execute(new MoveCharacterCommand(character, -1, 0));
+        Console.WriteLine($"Current state: {character}");
+        Console.WriteLine(history.CanRedo
+            ? "A redo command is available."
+            : "Redo history was cleared by the new command, as expected.");
+    }
+
+    private static void MediatorPatternDemo()
+    {
+        Console.WriteLine("\n=== Mediator Pattern ===");
+        IChatMediator mediator = new ConcreteMediator();
+        IColleague alice = new ConcreteColleague(mediator, "Alice");
+        IColleague bob = new ConcreteColleague(mediator, "Bob");
+        IColleague charlie = new ConcreteColleague(mediator, "Charlie");
+
+        Console.WriteLine("Alice sends a message through the mediator:");
+        alice.Send("Hello, team!");
+        Console.WriteLine("Bob replies through the same mediator:");
+        bob.Send("Hi Alice!");
+        Console.WriteLine("Charlie joins the conversation:");
+        charlie.Send("I brought snacks!");
+    }
+
+    private static void DecoratorPatternDemo()
+    {
+        Console.WriteLine("\n=== Decorator Pattern ===");
+        IText text = new PlainText();
+        Console.WriteLine($"Plain component: {text.Render()}");
+
+        text = new BoldDecorator(text);
+        Console.WriteLine($"After adding the BoldDecorator: {text.Render()}");
+
+        text = new ItalicDecorator(text);
+        Console.WriteLine($"After wrapping it with the ItalicDecorator: {text.Render()}");
+    }
+
+    private static void ProxyPatternDemo()
+    {
+        Console.WriteLine("\n=== Proxy Pattern ===");
+        Console.WriteLine("The proxy returns cached data when the real source has not changed.");
+        IDataSource dataSource = new ProxySource(new ActualSource());
+
+        for (int requestNumber = 1; requestNumber <= 5; requestNumber++)
+        {
+            Console.WriteLine($"Request {requestNumber}: {dataSource.SomeVeryExpensiveDataActivity()}");
+        }
+    }
+
+    private static void FlyweightPatternDemo()
+    {
+        Console.WriteLine("\n=== Flyweight Pattern ===");
+        Console.WriteLine("Each CombatUnit keeps its own name while soldier type data is shared by the factory.");
+        List<CombatUnit> units = new();
+        FlyweightFactory factory = new();
+        units.Add(new CombatUnit("Chuck the Sniper", factory.GetFlyweightSoliderType("Sniper")));
+        units.Add(new CombatUnit("Jim the Infantry", factory.GetFlyweightSoliderType("Infantry")));
+        units.Add(new CombatUnit("Bob the Infantry", factory.GetFlyweightSoliderType("Infantry")));
+
+        PrintCombatUnits(units);
+        Console.WriteLine("Upgrading the shared Infantry flyweight:");
+        factory.GetFlyweightSoliderType("Infantry").OffensiveStrength++;
+        factory.GetFlyweightSoliderType("Infantry").DefensiveStrength++;
+        PrintCombatUnits(units);
+    }
+
+    private static void PrintCombatUnits(IEnumerable<CombatUnit> units)
+    {
+        foreach (CombatUnit unit in units)
+        {
+            Console.WriteLine($"{unit.Name}: offensive strength {unit.SoldierTypeCommon.OffensiveStrength}, defensive strength {unit.SoldierTypeCommon.DefensiveStrength}");
+        }
+    }
+
+    private static void IteratorPatternDemo()
+    {
+        Console.WriteLine("\n=== Iterator Pattern ===");
+        ConcreteCollection<int> collection = new(new[] { 1, 2, 3, 4, 5 });
+        IIterator<int> iterator = collection.CreateIterator();
+
+        Console.WriteLine("Traverse the collection through its custom Iterator:");
+        while (iterator.MoveNext())
+        {
+            Console.WriteLine(iterator.Current);
         }
 
-
-
-
-
-
-        //Mediator
-
-
-
-        //IChatMediator mediator = new ConcreteMediator();
-
-        //IColleague alice = new ConcreteColleague(mediator, "Alice") as IColleague;
-        //IColleague bob = new ConcreteColleague(mediator, "Bob") as IColleague;
-        //IColleague charlie = new ConcreteColleague(mediator, "Charlie") as IColleague;
-
-        //alice.Send("Hello, team!");
-        //bob.Send("Hi Alice!");
-
-
-        //Decorator
-        //PlainText initalText = new PlainText();
-        //Console.WriteLine(initalText.Render());
-        //ItalicDecorator italicText = new ItalicDecorator(initalText);
-
-        //Console.WriteLine(italicText.Render());
-
-        //BoldDecorator boldText = new BoldDecorator(italicText);
-
-        //Console.WriteLine(boldText.Render());
-
-
-
-
-        //Proxy
-
-        //IDataSource myDataSource = new ProxySource(new ActualSource());
-
-        //for (int requestNumber = 0; requestNumber < 20; requestNumber++) {
-        //    Console.WriteLine($"Request Number {requestNumber} result {myDataSource.SomeVeryExpensiveDataActivity()}");
-        //    Thread.Sleep(1000);
-        //}
-
-
-        //Flyweight
-
-        //List<CombatUnit> units = new List<CombatUnit>();
-
-        //FlyweightFactory factory = new FlyweightFactory();
-
-        //units.Add(new CombatUnit("Chuck The Sniper", factory.GetFlyweightSoliderType("Sniper")));
-
-        //units.Add(new CombatUnit("Jim The Infantry", factory.GetFlyweightSoliderType("Infantry")));
-
-        //units.Add(new CombatUnit("Bob The The Gunner", factory.GetFlyweightSoliderType("Gunner")));
-
-        //units.Add(new CombatUnit("Richard The The Infantry", factory.GetFlyweightSoliderType("Gunner")));
-
-
-        //foreach (CombatUnit unit in units) {
-        //    Console.WriteLine($"Combat unit named {unit.Name} has an OS : {unit.SoldierTypeCommon.OffensiveStrength} and DS : {unit.SoldierTypeCommon.DefensiveStrength}");
-        //}
-
-        //Console.WriteLine("Upgrading Infantry.");
-        //factory.GetFlyweightSoliderType("Infantry").OffensiveStrength++;
-        //factory.GetFlyweightSoliderType("Infantry").DefensiveStrength++;
-
-        //foreach (CombatUnit unit in units) {
-        //    Console.WriteLine($"Combat unit named {unit.Name} has an OS : {unit.SoldierTypeCommon.OffensiveStrength} and DS : {unit.SoldierTypeCommon.DefensiveStrength}");
-        //}
-
-        //Iterator
-
-
-        //// Create a collection
-        //ConcreteCollection<int> collection = new ConcreteCollection<int>(new[] { 1, 2, 3, 4, 5 });
-
-        //// Create an iterator
-        //IIterator<int> iterator = collection.CreateIterator();
-
-        //// Iterate through the collection
-        //while (iterator.MoveNext()) {
-        //  Console.WriteLine(iterator.Current);
-        //}
-
-        //List<int> list = new List<int>() { 1, 2, 3, 4, 5 };
-
-        //foreach (int item in list.Where(x => x%2 == 0)) { 
-        //  Console.WriteLine(item);
-        //}
-
-
-        //Observer
-        //IPublisher publisher = new ConcretePublisher();
-        //ISubscriber observerOne = new ConcreteObserverOne();
-        //ISubscriber observerTwo = new ConcreteObserverTwo();
-        //ISubscriber observerThree = new ConcreteObserverThree();
-        //ISubscriber observerTwoTwo = new ConcreteObserverTwo();
-
-        //Console.WriteLine("Registering Observer One.");
-        //publisher.RegisterSubscriber(observerOne);
-        //Console.WriteLine("Registering Observer Two.");
-        //publisher.RegisterSubscriber(observerTwo);
-        //Console.WriteLine("Registering Observer Three.");
-        //publisher.RegisterSubscriber(observerThree);
-        //Console.WriteLine("Registering Observer Two Two.");
-        //publisher.RegisterSubscriber(observerTwoTwo);
-        //String lastText = "";
-        //while (lastText.ToUpper() != "EXIT") {
-        //    Console.WriteLine("Enter new state :");
-        //    lastText = Console.ReadLine();
-        //    publisher.Publish(lastText);
-        //}
-
-        //Console.WriteLine("Unregistering Observer One.");
-        //publisher.UnregisterSubscriber(observerOne);
-        //Console.WriteLine("Calling Publish With PublishAll so you can see observer one unregistered");
-        //publisher.Publish("PublishAll");
-        //publisher.UnregisterSubscriber(observerTwo);
-
-
-        //Bridge
-        //IColor color = new MagentaColor();
-        //IShape shape = new Circle(color);
-
-        //shape.Draw();
-
-
-        //Strategy Pattern
-
-        //Console.WriteLine("Building Blue Team AI...");
-        //IAIOpponent blueOpponent = new AIOpponent(new DefensiveStrategy());
-
-        //Console.WriteLine("Blue Team Is Attacking.");
-        //blueOpponent.Attack();
-
-        //Console.WriteLine("Blue Opponent is changing strategy");
-        //blueOpponent.SetStrategy(new BalancedStrategy());
-
-        //Console.WriteLine("Blue Team Is Attacking.");
-        //blueOpponent.Attack();
-
-        //Console.WriteLine("Blue Opponent is changing strategy");
-        //blueOpponent.SetStrategy(new AgressiveStrategy());
-
-        //Console.WriteLine("Blue Team Is Attacking.");
-        //blueOpponent.Attack();
-
-        //Adapter Pattern
-        //IRoundPeg roundPeg = new RoundPeg(3);
-        //ISquarePeg square = new SquarePeg(2);
-        //IRoundPeg adaptedPeg = new SquarePegAdapter(square);
-
-        //Console.WriteLine($"Round Peg's radius is {roundPeg.GetRadius().ToString()}");
-        //Console.WriteLine($"The Square peg's width is {square.GetWidth().ToString()}");
-        //Console.WriteLine($"Square Peg's radius is {adaptedPeg.GetRadius().ToString()}");
-
-
-
-        //State Pattern
-
-        //IDemoFacade demoFacade = new DemoFacade();
-
-        //Context stateContext = new Context(new Cassette());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-        //stateContext = new Context(new Player45());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-        //stateContext = new Context(new CassetteTwo());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-        //stateContext.SetContext(new AMRadio());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-        //stateContext.SetContext(new FMRadio());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-        //stateContext.SetContext(new CD());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-        //stateContext.SetContext(new MP3Player());
-
-        //Console.WriteLine(stateContext.PlayMusic());
-
-        //Thread.Sleep(20000);
-        //demoFacade.SpotifyFacade.Value.KillSpotify();
-
-
-
-
-        //AnimalFactoryAbstract abstractFactory = new AnimalFactoryAbstract();
-
-        //IAnimalFactory factory = abstractFactory.GetFactory("wild");
-
-
-        //IAnimal talkingAnimal = factory.CreateAnimal("dog");
-
-        //Console.WriteLine(talkingAnimal.Speak());
-
-
-
-        //talkingAnimal = factory.CreateAnimal("cat");
-
-        //Console.WriteLine(talkingAnimal.Speak());
-
-        //talkingAnimal = factory.CreateAnimal("bird");
-
-        //Console.WriteLine(talkingAnimal.Speak());
-
-        //talkingAnimal = factory.CreateAnimal("turtle");
-
-        //Console.WriteLine(talkingAnimal.Speak());
-
-
-        //talkingAnimal = factory.CreateAnimal("parrot");
-
-        //Console.WriteLine(talkingAnimal.Speak());
-
-        //IUnityContainer iocContainer = new UnityContainer();
-        //iocContainer.RegisterType<ISingletonForIoc, SingletonForIoc>(new ContainerControlledLifetimeManager());
-        //iocContainer.RegisterType<IProgramShell, SingletonProgramShell>(new TransientLifetimeManager());
-
-        //Console.WriteLine("Resolving Program Shell");
-        //IProgramShell shell = iocContainer.Resolve<IProgramShell>();
-        //ISingletonForIoc singleton = iocContainer.Resolve<ISingletonForIoc>();
-
-        //Console.WriteLine($"The Identity of Shell One (Not Singleton) is *****{shell.ShellIdentity}*****");
-
-        //Console.WriteLine($"The GUID from our singleton in our shell is {shell.InvokeTest()}");
-        //Console.WriteLine($"The GUID from our stand-alone singelton  is {singleton.InstanceGuid}");
-
-        //Console.WriteLine("Resolving a second instance of shell");
-        //Thread.Sleep(1000);
-        //IProgramShell shellTwo = iocContainer.Resolve<IProgramShell>();
-        //Console.WriteLine($"The Identity of Shell Two (Not Singleton) is ******{shellTwo.ShellIdentity}*****");
-
-        //Console.WriteLine($"The GUID from our singleton in our shell2 is {shellTwo.InvokeTest()}");
-        //Console.WriteLine($"The GUID from our stand-alone singelton  is  {shell.InvokeTest()}");
-        //SingletonOne mySingletonTwo = SingletonOne.GetInstance();
-        //Console.WriteLine(mySingletonTwo.InstanceGuid.ToString());
-        //SingletonOne mySingletonTwoToo = SingletonOne.GetInstance();
-        //Console.WriteLine(mySingletonTwoToo.InstanceGuid.ToString());
-
+        Console.WriteLine("A standard foreach can provide the same traversal for a List:");
+        List<int> values = new() { 1, 2, 3, 4, 5 };
+        foreach (int value in values.Where(value => value % 2 == 0))
+        {
+            Console.WriteLine($"Even value: {value}");
+        }
     }
+
+    private static void ObserverPatternDemo()
+    {
+        Console.WriteLine("\n=== Observer Pattern ===");
+        IPublisher publisher = new ConcretePublisher();
+        ISubscriber observerOne = new ConcreteObserverOne();
+        ISubscriber observerTwo = new ConcreteObserverTwo();
+        ISubscriber observerThree = new ConcreteObserverThree();
+
+        publisher.RegisterSubscriber(observerOne);
+        publisher.RegisterSubscriber(observerTwo);
+        publisher.RegisterSubscriber(observerThree);
+        Console.WriteLine("Three observers are registered. Enter updates; type EXIT to stop.");
+
+        while (true)
+        {
+            Console.Write("New publisher state: ");
+            string? newState = Console.ReadLine();
+            if (newState is null || newState.Equals("EXIT", StringComparison.OrdinalIgnoreCase))
+            {
+                break;
+            }
+
+            publisher.Publish(newState);
+        }
+
+        Console.WriteLine("Unregistering Observer One and publishing one final update:");
+        publisher.UnregisterSubscriber(observerOne);
+        publisher.Publish("PublishAll");
+    }
+
+    private static void BridgePatternDemo()
+    {
+        Console.WriteLine("\n=== Bridge Pattern ===");
+        IShape circle = new Circle(new MagentaColor());
+        IShape square = new Square(new GreenColor());
+
+        Console.WriteLine("A Circle delegates its color operation to MagentaColor:");
+        circle.Draw();
+        Console.WriteLine("A Square delegates its color operation to GreenColor:");
+        square.Draw();
+    }
+
+    private static void StrategyPatternDemo()
+    {
+        Console.WriteLine("\n=== Strategy Pattern ===");
+        IAIOpponent blueOpponent = new AIOpponent(new DefensiveStrategy());
+        Console.WriteLine("Blue Team attacks with the Defensive strategy:");
+        blueOpponent.Attack();
+
+        Console.WriteLine("Switching the strategy at runtime to Balanced:");
+        blueOpponent.SetStrategy(new BalancedStrategy());
+        blueOpponent.Attack();
+
+        Console.WriteLine("Switching the strategy at runtime to Aggressive:");
+        blueOpponent.SetStrategy(new AgressiveStrategy());
+        blueOpponent.Attack();
+    }
+
+    private static void AdapterPatternDemo()
+    {
+        Console.WriteLine("\n=== Adapter Pattern ===");
+        IRoundPeg roundPeg = new RoundPeg(3);
+        ISquarePeg squarePeg = new SquarePeg(2);
+        IRoundPeg adaptedSquarePeg = new SquarePegAdapter(squarePeg);
+
+        Console.WriteLine($"The round peg's radius is {roundPeg.GetRadius()}.");
+        Console.WriteLine($"The square peg's width is {squarePeg.GetWidth()}.");
+        Console.WriteLine($"The adapter lets the square peg fit a round hole with radius {adaptedSquarePeg.GetRadius():F2}.");
+    }
+
+    private static void StatePatternDemo()
+    {
+        Console.WriteLine("\n=== State Pattern ===");
+        Console.WriteLine("The Context delegates playback to its current State; changing State changes the behavior.");
+        IBoomBoxSource[] sources =
+        {
+            new Cassette(),
+            new Player45(),
+            new CassetteTwo(),
+            new AMRadio(),
+            new FMRadio(),
+            new CD(),
+            new MP3Player(),
+            new EightTrack()
+        };
+
+        Context context = new(sources[0]);
+        foreach (IBoomBoxSource source in sources)
+        {
+            context.SetContext(source);
+            Console.WriteLine(context.PlayMusic());
+        }
+    }
+
+    private static void AbstractFactoryPatternDemo()
+    {
+        Console.WriteLine("\n=== Abstract Factory Pattern ===");
+        AnimalFactoryAbstract factoryProvider = new();
+        IAnimalFactory petFactory = factoryProvider.GetFactory("pet");
+        IAnimalFactory wildFactory = factoryProvider.GetFactory("wild");
+
+        Console.WriteLine("The Pet factory creates a family of pet animals:");
+        Console.WriteLine(petFactory.CreateAnimal("dog").Speak());
+        Console.WriteLine(petFactory.CreateAnimal("cat").Speak());
+        Console.WriteLine("The Wild factory creates the corresponding wild family:");
+        Console.WriteLine(wildFactory.CreateAnimal("dog").Speak());
+        Console.WriteLine(wildFactory.CreateAnimal("cat").Speak());
+    }
+
+    private static void UnityDependencyInjectionDemo()
+    {
+        Console.WriteLine("\n=== Unity Dependency Injection Demo ===");
+        IUnityContainer container = new UnityContainer();
+        container.RegisterType<ISingletonForIoc, SingletonForIoc>(new ContainerControlledLifetimeManager());
+        container.RegisterType<IProgramShell, SingletonProgramShell>(new TransientLifetimeManager());
+
+        Console.WriteLine("Resolving a program shell and its singleton dependency:");
+        IProgramShell firstShell = container.Resolve<IProgramShell>();
+        ISingletonForIoc singleton = container.Resolve<ISingletonForIoc>();
+        Console.WriteLine($"First shell identity: {firstShell.ShellIdentity}");
+        Console.WriteLine($"Singleton identity from the shell: {firstShell.InvokeTest()}");
+        Console.WriteLine($"Singleton identity resolved directly: {singleton.InstanceGuid}");
+
+        IProgramShell secondShell = container.Resolve<IProgramShell>();
+        Console.WriteLine($"Second shell identity: {secondShell.ShellIdentity}");
+        Console.WriteLine($"Singleton identity from the second shell: {secondShell.InvokeTest()}");
+    }
+
     public static void KillSpotify() {
         // Create a query to find the Spotify process
         string query = "SELECT * FROM Win32_Process WHERE Name='Spotify.exe'";

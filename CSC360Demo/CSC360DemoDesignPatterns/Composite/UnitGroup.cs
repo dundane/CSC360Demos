@@ -1,11 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace CSC360DemoDesignPatterns.Composite {
-    internal class UnitGroup : IComposite {
+﻿namespace CSC360DemoDesignPatterns.Composite {
+    public class UnitGroup : IComposite {
         private List<IGameUnit> units;
         public UnitGroup() { 
             units = new List<IGameUnit>();

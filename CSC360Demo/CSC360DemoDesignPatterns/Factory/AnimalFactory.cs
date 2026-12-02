@@ -19,6 +19,8 @@ namespace CSC360DemoDesignPatterns.Factory {
                     return new Turtle();
                 case "PARROT":
                     return new Parrot();
+                case "BUG":
+                    return new Bug();
                 default:
                     throw new ArgumentException("Unkinow Animal Type");
             }
